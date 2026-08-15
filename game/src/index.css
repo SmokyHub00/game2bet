@@ -1,0 +1,298 @@
+/* Root Layout */
+:root {
+  --primary-green: #00ff73;
+  /* Vibrant neon green */
+  --bg-black: #0c0c0c;
+  --bg-surface: #151515;
+  --bg-surface-elevated: #1e1e1e;
+  --text-light: #f5f5f5;
+  --text-dim: #9aa0a6;
+}
+
+body,
+html {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-black);
+  color: var(--text-light);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+.text-primary-green {
+  color: var(--primary-green) !important;
+}
+
+.app-layout {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  max-width: 100vw;
+  overflow: hidden;
+  position: relative;
+  background-color: var(--bg-black);
+}
+
+/* Header */
+.app-header {
+  height: 60px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 16px;
+  background-color: var(--bg-surface);
+  border-bottom: 1px solid #222;
+  flex-shrink: 0;
+}
+
+.logo-text {
+  letter-spacing: 1px;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.balance-pill {
+  display: flex;
+  align-items: center;
+  background-color: var(--bg-surface-elevated);
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 14px;
+  border: 1px solid #333;
+}
+
+.balance-coin {
+  margin-right: 6px;
+}
+
+.icon-btn {
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.icon-btn:hover {
+  color: var(--text-light);
+}
+
+.avatar-btn {
+  color: var(--primary-green);
+}
+
+/* Content Area */
+.content-area {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  padding-bottom: 80px;
+}
+
+.content-area::-webkit-scrollbar {
+  display: none;
+}
+
+.content-area {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Card Box */
+.card-box {
+  background-color: var(--bg-surface);
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+  border: 1px solid #222;
+}
+
+.game-icon-box {
+  width: 60px;
+  height: 60px;
+  background-color: var(--bg-surface-elevated);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #333;
+}
+
+.create-account-btn {
+  border-radius: 20px;
+  border-color: var(--primary-green) !important;
+  color: var(--primary-green) !important;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.create-account-btn:hover {
+  background-color: var(--primary-green) !important;
+  color: var(--bg-black) !important;
+}
+
+.download-btn {
+  border-radius: 20px;
+  background-color: var(--bg-surface-elevated);
+  border: 1px solid #333;
+  color: var(--text-light);
+  font-weight: 500;
+}
+
+.download-btn:hover {
+  background-color: #2a2a2a;
+}
+
+hr {
+  border-color: #333;
+}
+
+/* Bottom Navigation */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 64px;
+  background-color: var(--bg-surface);
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  border-top: 1px solid #222;
+  z-index: 1000;
+}
+
+.nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: var(--text-dim);
+  text-decoration: none;
+  font-size: 12px;
+  transition: color 0.2s ease;
+}
+
+.nav-item.active,
+.nav-item:hover {
+  color: var(--primary-green);
+}
+
+.nav-icon {
+  font-size: 20px;
+  margin-bottom: 4px;
+}
+
+.nav-item.active {
+  position: relative;
+}
+
+.nav-item.active::before {
+  content: '';
+  position: absolute;
+  top: -12px;
+  width: 24px;
+  height: 3px;
+  background-color: var(--primary-green);
+  border-radius: 2px;
+  box-shadow: 0 0 8px var(--primary-green);
+}
+
+/* Desktop View Background & Framing */
+@media (min-width: 768px) {
+  body {
+    background: radial-gradient(circle at center, #004d22 0%, #050505 60%, #000000 100%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+  }
+
+  .app-layout {
+    width: 600px !important;
+    height: 100vh;
+    border-radius: 0px;
+    box-shadow: 0 0px 40px rgba(0, 0, 0, 0.8), 0 0 0 2px rgba(0, 0, 0, 0.6);
+    background-color: var(--bg-black);
+    overflow: hidden;
+    position: relative;
+  }
+
+  .bottom-nav {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    border-radius: 0;
+  }
+}
+
+/* Hide Spinners for Number Inputs */
+input[type=number]::-webkit-inner-spin-button,
+input[type=number]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type=number] {
+  -moz-appearance: textfield;
+}
+
+/* UI Polish Animations */
+.fade-in {
+  animation: fadeIn 0.3s ease-out forwards;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hover-scale {
+  transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.hover-scale:active {
+  transform: scale(0.95);
+}
+
+.hover-scale:hover {
+  transform: scale(1.05);
+}
+
+.scale-focus:focus {
+  outline: none;
+  transform: scale(1.02);
+  box-shadow: 0 0 15px rgba(0, 255, 115, 0.3);
+}
+
+.badge-glow {
+  box-shadow: 0 0 10px rgba(0, 255, 115, 0.15);
+  transition: box-shadow 0.3s;
+}
+
+.badge-glow:hover {
+  box-shadow: 0 0 20px rgba(0, 255, 115, 0.4);
+}
+
+.game-thumbnail {
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.game-thumbnail:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5);
+  filter: brightness(1.2);
+}
