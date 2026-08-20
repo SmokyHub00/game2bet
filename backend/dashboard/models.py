@@ -68,6 +68,7 @@ class WalletTransaction(models.Model):
         ('deposit', 'Deposit'),
         ('withdraw', 'Withdraw'),
         ('conversion', 'Conversion'),
+        ('points_to_cash', 'Points to Cash'),
     ]
     transaction_type = models.CharField(max_length=20, choices=TRANSACTION_TYPE_CHOICES)
     status = models.CharField(max_length=20, default='completed')

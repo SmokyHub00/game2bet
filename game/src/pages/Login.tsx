@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FaDice } from 'react-icons/fa';
+import { useBalance } from '../context/BalanceContext';
 
 const Login = () => {
     const navigate = useNavigate();
+    const { setBalance } = useBalance();
     const [isSign, setIsSign] = useState(false);
     const [email, setEmail] = useState('');
     const [username, setUsername] = useState('');
@@ -58,7 +60,10 @@ const Login = () => {
             localStorage.setItem('user', JSON.stringify(data.user));
             localStorage.setItem('isAuthenticated', 'true');
             localStorage.setItem('playCredits', String(loginPlayCredits));
-            
+
+            // Sync BalanceContext so Header/Wallet update immediately
+            setBalance(Number(data.user?.balance || 0));
+
             // Navigate based on user role
             if (data.user.role === 'admin') {
                 navigate('/admin');

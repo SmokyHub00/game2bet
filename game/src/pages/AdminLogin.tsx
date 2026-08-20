@@ -32,7 +32,10 @@ const AdminLogin = () => {
         throw new Error(data.detail || 'Login failed');
       }
 
+      // Store admin session so ProtectedRoute(adminOnly) lets the admin through
       localStorage.setItem('adminUser', JSON.stringify(data.user));
+      localStorage.setItem('user', JSON.stringify(data.user));
+      localStorage.setItem('isAuthenticated', 'true');
       navigate('/admin');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Invalid admin login');

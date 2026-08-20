@@ -6,8 +6,14 @@ const Wallet = () => {
     const [amount, setAmount] = useState('');
     const [feedback, setFeedback] = useState('');
     const [playCredits, setPlayCredits] = useState<number>(() => {
-        const stored = localStorage.getItem('playCredits');
-        return stored ? Number(stored) : 0;
+        try {
+            const storedUser = localStorage.getItem('user');
+            if (storedUser) {
+                const parsed = JSON.parse(storedUser);
+                return Number(parsed.play_credits || 0);
+            }
+        } catch {}
+        return 0;
     });
     const [showConvertModal, setShowConvertModal] = useState(false);
     const [convertMode, setConvertMode] = useState<'cash-to-points' | 'points-to-cash'>('cash-to-points');
@@ -30,13 +36,14 @@ const Wallet = () => {
         const storedUser = getStoredUser();
         if (!storedUser) return;
 
-        const currentPoints = Number(storedUser.play_credits ?? localStorage.getItem('playCredits') ?? 0);
+        const currentPoints = Number(storedUser.play_credits ?? 0);
         const updatedUser = {
             ...storedUser,
             balance: nextBalance,
             play_credits: nextPoints ?? currentPoints,
         };
         localStorage.setItem('user', JSON.stringify(updatedUser));
+        // Keep playCredits in sync for legacy reads (CardGame.tsx)
         if (nextPoints !== undefined) {
             localStorage.setItem('playCredits', String(nextPoints));
             setPlayCredits(nextPoints);
@@ -46,12 +53,12 @@ const Wallet = () => {
 
     const refreshWalletState = () => {
         const storedUser = getStoredUser();
-        const storedCredits = Number(localStorage.getItem('playCredits') || 0);
-
         if (storedUser?.balance !== undefined) {
             setBalance(Number(storedUser.balance));
         }
-        setPlayCredits(storedCredits);
+        if (storedUser?.play_credits !== undefined) {
+            setPlayCredits(Number(storedUser.play_credits));
+        }
     };
 
     useEffect(() => {
@@ -117,8 +124,8 @@ const Wallet = () => {
             if (type === 'deposit') {
                 deposit(val);
                 const nextBalance = currentBalance + val;
-                const nextPoints = Number(localStorage.getItem('playCredits') || 0) + val;
-                syncUserBalance(nextBalance, nextPoints);
+                // Deposit only adds to cash — user must explicitly convert to play credits
+                syncUserBalance(nextBalance);
                 setFeedback(`Successfully deposited $${val.toFixed(2)}`);
             } else {
                 withdraw(val);
@@ -203,7 +210,7 @@ const Wallet = () => {
                 const nextBalance = currentBalance - val;
                 const nextCredits = currentCredits + val;
                 syncUserBalance(nextBalance, nextCredits);
-                setFeedback(`Converted $${val.toFixed(2)} into ${nextCredits.toFixed(2)} play credits`);
+                setFeedback(`Converted $${val.toFixed(2)} into ${val.toFixed(2)} play credits`);
             } else {
                 const nextBalance = currentBalance + val;
                 const nextCredits = currentCredits - val;

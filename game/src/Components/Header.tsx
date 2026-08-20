@@ -73,7 +73,7 @@ const Header = () => {
             console.error('Failed to parse user data:', err);
             localStorage.removeItem('user');
         }
-    }, [balance]);
+    }, []); // Only run on mount — avoids re-registering interval on every balance change
 
     const fetchNotifications = async (userId?: number) => {
         try {

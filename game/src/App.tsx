@@ -14,12 +14,30 @@ import { BalanceProvider } from './context/BalanceContext';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import './index.css';
 import './admin.css';
- 
+
+/** Redirects to /login if user is not authenticated */
+const ProtectedRoute = ({ children, adminOnly = false }: { children: React.ReactNode; adminOnly?: boolean }) => {
+  const isAuthenticated = localStorage.getItem('isAuthenticated') === 'true';
+  if (!isAuthenticated) return <Navigate to="/login" replace />;
+
+  if (adminOnly) {
+    try {
+      const user = JSON.parse(localStorage.getItem('user') || '{}');
+      if (user.role !== 'admin') return <Navigate to="/" replace />;
+    } catch {
+      return <Navigate to="/" replace />;
+    }
+  }
+
+  return <>{children}</>;
+};
+
 function App() {
   return (
     <BalanceProvider>
       <BrowserRouter>
         <Routes>
+          {/* Public routes */}
           <Route path="/" element={
             <div className="app-layout shadow">
               <Header />
@@ -50,49 +68,65 @@ function App() {
             </div>
           } />
 
+          {/* Protected routes — require login */}
           <Route path="/card-game" element={
-            <div className="app-layout shadow">
-              <Header />
-              <main className="content-area">
-                <CardGame />
-              </main>
-              <BottomNav />
-            </div>
+            <ProtectedRoute>
+              <div className="app-layout shadow">
+                <Header />
+                <main className="content-area">
+                  <CardGame />
+                </main>
+                <BottomNav />
+              </div>
+            </ProtectedRoute>
           } />
 
           <Route path="/wallet" element={
-            <div className="app-layout shadow">
-              <Header />
-              <main className="content-area">
-                <Wallet />
-              </main>
-              <BottomNav />
-            </div>
+            <ProtectedRoute>
+              <div className="app-layout shadow">
+                <Header />
+                <main className="content-area">
+                  <Wallet />
+                </main>
+                <BottomNav />
+              </div>
+            </ProtectedRoute>
           } />
 
           <Route path="/referrals" element={
-            <div className="app-layout shadow">
-              <Header />
-              <main className="content-area">
-                <Referrals />
-              </main>
-              <BottomNav />
-            </div>
+            <ProtectedRoute>
+              <div className="app-layout shadow">
+                <Header />
+                <main className="content-area">
+                  <Referrals />
+                </main>
+                <BottomNav />
+              </div>
+            </ProtectedRoute>
           } />
 
           <Route path="/chat" element={
-            <div className="app-layout shadow">
-              <Header />
-              <main className="content-area">
-                <Chat />
-              </main>
-              <BottomNav />
-            </div>
+            <ProtectedRoute>
+              <div className="app-layout shadow">
+                <Header />
+                <main className="content-area">
+                  <Chat />
+                </main>
+                <BottomNav />
+              </div>
+            </ProtectedRoute>
           } />
 
           <Route path="/login" element={<Login />} />
           <Route path="/admin-login" element={<AdminLogin />} />
-          <Route path="/admin/*" element={<AdminDashboard />} />
+
+          {/* Admin-only route */}
+          <Route path="/admin/*" element={
+            <ProtectedRoute adminOnly>
+              <AdminDashboard />
+            </ProtectedRoute>
+          } />
+
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>

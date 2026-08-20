@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FaArrowLeft } from 'react-icons/fa';
 import '../CardGame.css';
@@ -37,7 +37,7 @@ const CardGame = () => {
         }
     };
 
-    const user = getStoredUser();
+    const user = useMemo(() => getStoredUser(), []);
     const userId = Number(user?.id ?? 0);
 
     useEffect(() => {

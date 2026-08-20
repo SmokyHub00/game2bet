@@ -327,7 +327,6 @@ def wallet_transaction(request):
 
     if transaction_type == 'deposit':
         user.balance = user.balance + amount_value
-        user.play_credits = user.play_credits + amount_value
     elif transaction_type == 'withdraw':
         user.balance = user.balance - amount_value
     elif transaction_type == 'conversion':
