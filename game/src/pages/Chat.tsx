@@ -1,3 +1,4 @@
+import { API_BASE_URL } from '../config';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 type ChatMessage = {
@@ -29,7 +30,7 @@ const Chat = () => {
     const loadMessages = async () => {
         if (!user) return;
         try {
-            const response = await fetch(`http://localhost:8000/api/dashboard/chat/${user.id}/messages/`);
+            const response = await fetch(`${API_BASE_URL}/api/dashboard/chat/${user.id}/messages/`);
             if (!response.ok) return;
             const data = await response.json();
             setMessages(Array.isArray(data) ? data : []);
@@ -44,7 +45,7 @@ const Chat = () => {
         setSending(true);
 
         try {
-            const response = await fetch('http://localhost:8000/api/dashboard/chat/send/', {
+            const response = await fetch(`${API_BASE_URL}/api/dashboard/chat/send/`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({

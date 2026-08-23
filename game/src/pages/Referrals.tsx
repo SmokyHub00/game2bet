@@ -1,3 +1,4 @@
+import { API_BASE_URL } from '../config';
 import { useEffect, useMemo, useState } from 'react';
 import { FaCopy, FaUsers } from 'react-icons/fa';
 
@@ -34,7 +35,7 @@ const Referrals = () => {
             if (!currentUser?.id) return;
 
             try {
-                const response = await fetch('http://localhost:8000/api/dashboard/referrals/');
+                const response = await fetch(`${API_BASE_URL}/api/dashboard/referrals/`);
                 if (!response.ok) return;
                 const data = await response.json();
                 setReferrals(Array.isArray(data) ? data.filter((item: ReferralRecord) => item.referrer_email === currentUser.email) : []);

@@ -1,3 +1,4 @@
+import { API_BASE_URL } from '../config';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { NavLink, Route, Routes, useNavigate } from 'react-router-dom';
 import { FaGamepad, FaUsers, FaWallet, FaUserFriends, FaCommentDots, FaTachometerAlt, FaBars, FaTimes, FaSignOutAlt, FaShieldAlt } from 'react-icons/fa';
@@ -30,7 +31,7 @@ const DashboardOverview = () => {
   useEffect(() => {
     const fetchSummary = async () => {
       try {
-        const response = await fetch('http://localhost:8000/api/dashboard/summary/');
+        const response = await fetch(`${API_BASE_URL}/api/dashboard/summary/`);
         const data = await response.json();
         setSummary(data);
       } catch (error) {
@@ -132,7 +133,7 @@ const GamesAdmin = () => {
   const [games, setGames] = useState<any[]>([]);
 
   const fetchGames = async () => {
-    const response = await fetch('http://localhost:8000/api/dashboard/games/?all=true');
+    const response = await fetch(`${API_BASE_URL}/api/dashboard/games/?all=true`);
     if (response.ok) {
       const data = await response.json();
       setGames(data);
@@ -145,7 +146,7 @@ const GamesAdmin = () => {
 
   const handleStatusChange = async (gameId: number, nextStatus: string) => {
     try {
-      const response = await fetch(`http://localhost:8000/api/dashboard/games/${gameId}/status/`, {
+      const response = await fetch(`${API_BASE_URL}/api/dashboard/games/${gameId}/status/`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status: nextStatus }),
@@ -218,7 +219,7 @@ const UsersAdmin = () => {
 
   const fetchUsers = async () => {
     try {
-      const response = await fetch('http://localhost:8000/api/dashboard/users/');
+      const response = await fetch(`${API_BASE_URL}/api/dashboard/users/`);
       const data = await response.json();
       setUsers(data);
     } catch (err) {
@@ -233,7 +234,7 @@ const UsersAdmin = () => {
   const fetchUserNotifications = async (userId: number) => {
     setLoadingNotifications(true);
     try {
-      const response = await fetch(`http://localhost:8000/api/notifications/user/?user_id=${userId}`);
+      const response = await fetch(`${API_BASE_URL}/api/notifications/user/?user_id=${userId}`);
       const data = await response.json();
       setUserNotifications(Array.isArray(data) ? data : []);
     } catch (err) {
@@ -257,7 +258,7 @@ const UsersAdmin = () => {
     if (!confirmed) return;
 
     try {
-      const response = await fetch(`http://localhost:8000/api/dashboard/users/${userId}/delete/`, {
+      const response = await fetch(`${API_BASE_URL}/api/dashboard/users/${userId}/delete/`, {
         method: 'DELETE',
       });
 
@@ -282,7 +283,7 @@ const UsersAdmin = () => {
     if (!confirmed) return;
 
     try {
-      const response = await fetch(`http://localhost:8000/api/notifications/${notificationId}/delete/`, {
+      const response = await fetch(`${API_BASE_URL}/api/notifications/${notificationId}/delete/`, {
         method: 'DELETE',
       });
 
@@ -309,7 +310,7 @@ const UsersAdmin = () => {
     setSuccess('');
 
     try {
-      const response = await fetch('http://localhost:8000/api/notifications/send/', {
+      const response = await fetch(`${API_BASE_URL}/api/notifications/send/`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -672,7 +673,7 @@ const UsersAdmin = () => {
 const WalletAdmin = () => {
   const [wallets, setWallets] = useState<any[]>([]);
   useEffect(() => {
-    fetch('http://localhost:8000/api/dashboard/wallets/')
+    fetch(`${API_BASE_URL}/api/dashboard/wallets/`)
       .then((res) => res.json())
       .then((data) => setWallets(data));
   }, []);
@@ -719,7 +720,7 @@ const WalletAdmin = () => {
 const ReferralsAdmin = () => {
   const [referrals, setReferrals] = useState<any[]>([]);
   useEffect(() => {
-    fetch('http://localhost:8000/api/dashboard/referrals/')
+    fetch(`${API_BASE_URL}/api/dashboard/referrals/`)
       .then((res) => res.json())
       .then((data) => setReferrals(data));
   }, []);
@@ -777,7 +778,7 @@ const ChatAdmin = () => {
 
   const loadSupportUsers = async () => {
     try {
-      const res = await fetch('http://localhost:8000/api/dashboard/chat/');
+      const res = await fetch(`${API_BASE_URL}/api/dashboard/chat/`);
       const data = await res.json();
       const users = Array.isArray(data) ? data : [];
       setSupportUsers(users);
@@ -793,7 +794,7 @@ const ChatAdmin = () => {
     const id = userId ?? selectedUserId;
     if (!id) return;
     try {
-      const res = await fetch(`http://localhost:8000/api/dashboard/chat/${id}/messages/`);
+      const res = await fetch(`${API_BASE_URL}/api/dashboard/chat/${id}/messages/`);
       const data = await res.json();
       setMessages(Array.isArray(data) ? data : []);
     } catch (error) {
@@ -822,7 +823,7 @@ const ChatAdmin = () => {
     setSending(true);
 
     try {
-      const response = await fetch('http://localhost:8000/api/dashboard/chat/send/', {
+      const response = await fetch(`${API_BASE_URL}/api/dashboard/chat/send/`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

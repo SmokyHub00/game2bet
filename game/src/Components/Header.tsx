@@ -1,3 +1,4 @@
+import { API_BASE_URL } from '../config';
 import { useState, useEffect } from 'react';
 import { FaBell, FaUserCircle, FaDice, FaSignOutAlt, FaUser } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
@@ -82,7 +83,7 @@ const Header = () => {
             const currentUserId = userId ?? user?.id;
             if (!currentUserId) return;
 
-            const response = await fetch(`http://localhost:8000/api/notifications/user/?user_id=${currentUserId}`);
+            const response = await fetch(`${API_BASE_URL}/api/notifications/user/?user_id=${currentUserId}`);
             if (response.ok) {
                 const notifs = await response.json();
                 setNotifications(Array.isArray(notifs) ? notifs : []);

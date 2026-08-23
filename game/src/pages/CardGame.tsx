@@ -1,3 +1,4 @@
+import { API_BASE_URL } from '../config';
 import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FaArrowLeft } from 'react-icons/fa';
@@ -58,7 +59,7 @@ const CardGame = () => {
                 return;
             }
 
-            const response = await fetch('http://localhost:8000/api/dashboard/users/');
+            const response = await fetch(`${API_BASE_URL}/api/dashboard/users/`);
             const data = await response.json();
             const currentUser = Array.isArray(data)
                 ? data.find((item: any) => Number(item.id) === userId)
@@ -92,7 +93,7 @@ const CardGame = () => {
         setLoading(true);
         setMessage('');
         try {
-            const response = await fetch('http://localhost:8000/api/card-game/start/', {
+            const response = await fetch(`${API_BASE_URL}/api/card-game/start/`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -127,7 +128,7 @@ const CardGame = () => {
         setLoading(true);
         try {
             console.log('[CardGame] Playing card:', card, 'Game ID:', currentGame.id);
-            const response = await fetch('http://localhost:8000/api/card-game/play/', {
+            const response = await fetch(`${API_BASE_URL}/api/card-game/play/`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({

@@ -1,0 +1,43 @@
+# https://docs.render.com/blueprint-spec
+databases:
+  - name: game2bet-db
+    plan: free
+    databaseName: game2bet
+    user: game2bet_user
+
+services:
+  # ── Django Backend ──────────────────────────────────────────
+  - type: web
+    name: game2bet-backend
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: ./build.sh
+    startCommand: gunicorn gamebet_backend.wsgi:application
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: game2bet-db
+          property: connectionString
+      - key: ALLOWED_HOSTS
+        value: game2bet-backend.onrender.com
+      - key: CORS_ALLOWED_ORIGINS
+        value: https://game2bet.onrender.com
+      - key: PYTHON_VERSION
+        value: "3.12.0"
+
+  # ── React Frontend (Static Site) ───────────────────────────
+  - type: web
+    name: game2bet
+    runtime: static
+    plan: free
+    rootDir: game
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_URL
+        value: https://game2bet-backend.onrender.com

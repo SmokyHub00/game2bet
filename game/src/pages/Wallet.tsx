@@ -1,3 +1,4 @@
+import { API_BASE_URL } from '../config';
 import { useEffect, useState } from 'react';
 import { useBalance } from '../context/BalanceContext';
 
@@ -89,7 +90,7 @@ const Wallet = () => {
 
         try {
             console.log(`[Wallet] Initiating ${type} request for $${val}...`);
-            const response = await fetch('http://localhost:8000/api/wallet/transaction/', {
+            const response = await fetch(`${API_BASE_URL}/api/wallet/transaction/`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -112,7 +113,7 @@ const Wallet = () => {
                 const text = await response.text();
                 console.error(`[Wallet] Non-JSON response: ${text.substring(0, 100)}`);
                 if (text.includes('<!DOCTYPE') || text.includes('<html')) {
-                    throw new Error('Backend API is not responding. Please make sure Django is running on http://localhost:8000.');
+                    throw new Error('Backend API is not responding. Please try again later.');
                 }
                 throw new Error(text || 'Transaction failed');
             }
@@ -174,7 +175,7 @@ const Wallet = () => {
             }
 
             console.log(`[Wallet] Initiating ${transactionType} request for $${val}...`);
-            const response = await fetch('http://localhost:8000/api/wallet/transaction/', {
+            const response = await fetch(`${API_BASE_URL}/api/wallet/transaction/`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -197,7 +198,7 @@ const Wallet = () => {
                 const text = await response.text();
                 console.error(`[Wallet] Non-JSON response: ${text.substring(0, 100)}`);
                 if (text.includes('<!DOCTYPE') || text.includes('<html')) {
-                    throw new Error('Backend API is not responding. Please make sure Django is running on http://localhost:8000.');
+                    throw new Error('Backend API is not responding. Please try again later.');
                 }
                 throw new Error(text || 'Conversion failed');
             }

@@ -1,3 +1,4 @@
+import { API_BASE_URL } from '../config';
 import { useState } from 'react';
 import { FaGamepad } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
@@ -31,7 +32,7 @@ const Games = () => {
         try {
             const user = JSON.parse(storedUser);
             setIsClaiming(true);
-            const response = await fetch('http://localhost:8000/api/user/claim-phone-bonus/', {
+            const response = await fetch(`${API_BASE_URL}/api/user/claim-phone-bonus/`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ user_id: user.id, phone_number: phoneNumber })

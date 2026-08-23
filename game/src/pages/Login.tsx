@@ -1,3 +1,4 @@
+import { API_BASE_URL } from '../config';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FaDice, FaEye, FaEyeSlash } from 'react-icons/fa';
@@ -29,7 +30,7 @@ const Login = () => {
         setForgotSuccess('');
 
         try {
-            const response = await fetch('http://localhost:8000/api/user/forgot-password/', {
+            const response = await fetch(`${API_BASE_URL}/api/user/forgot-password/`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ email: forgotEmail })
@@ -56,7 +57,7 @@ const Login = () => {
         setSuccess('');
 
         try {
-            const response = await fetch('http://localhost:8000/api/user/login/', {
+            const response = await fetch(`${API_BASE_URL}/api/user/login/`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -118,7 +119,7 @@ const Login = () => {
         setSuccess('');
 
         try {
-            const response = await fetch('http://localhost:8000/api/user/register/', {
+            const response = await fetch(`${API_BASE_URL}/api/user/register/`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

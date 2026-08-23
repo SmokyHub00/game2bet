@@ -1,3 +1,4 @@
+import { API_BASE_URL } from '../config';
 import { useEffect, useState, useMemo } from 'react';
 import { FaGamepad } from 'react-icons/fa';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -35,7 +36,7 @@ const AllGames = () => {
     const [games, setGames] = useState<GameItem[]>(DEFAULT_GAMES);
 
     useEffect(() => {
-        fetch('http://localhost:8000/api/dashboard/games/?all=true')
+        fetch(`${API_BASE_URL}/api/dashboard/games/?all=true`)
             .then((res) => res.json())
             .then((data) => {
                 if (Array.isArray(data) && data.length > 0) {

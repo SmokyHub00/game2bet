@@ -1,3 +1,4 @@
+import { API_BASE_URL } from '../config';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
@@ -127,7 +128,7 @@ const Profile = () => {
     const fetchProfileStats = async (userId: number) => {
         setStatsLoading(true);
         try {
-            const response = await fetch(`http://localhost:8000/api/user/profile-stats/?user_id=${userId}`);
+            const response = await fetch(`${API_BASE_URL}/api/user/profile-stats/?user_id=${userId}`);
             if (response.ok) {
                 const data = await response.json();
                 if (data.user) {
@@ -154,7 +155,7 @@ const Profile = () => {
 
     const fallbackReferralFetch = async () => {
         try {
-            const response = await fetch('http://localhost:8000/api/dashboard/referrals/');
+            const response = await fetch(`${API_BASE_URL}/api/dashboard/referrals/`);
             if (response.ok) {
                 const data = await response.json();
                 const stored = localStorage.getItem('user');
@@ -232,7 +233,7 @@ const Profile = () => {
         setPasswordLoading(true);
 
         try {
-            const response = await fetch('http://localhost:8000/api/user/change-password/', {
+            const response = await fetch(`${API_BASE_URL}/api/user/change-password/`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -317,7 +318,7 @@ const Profile = () => {
         setAvatarUploadError('');
 
         try {
-            const response = await fetch('http://localhost:8000/api/user/update-profile/', {
+            const response = await fetch(`${API_BASE_URL}/api/user/update-profile/`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
