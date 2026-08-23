@@ -34,7 +34,6 @@ services:
   - type: web
     name: game2bet
     runtime: static
-    plan: free
     rootDir: game
     buildCommand: npm install && npm run build
     staticPublishPath: dist
