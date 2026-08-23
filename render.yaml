@@ -31,8 +31,9 @@ services:
         value: "3.12.0"
 
   # ── React Frontend (Static Site) ───────────────────────────
-  - type: static
+  - type: web
     name: game2bet
+    runtime: static
     rootDir: game
     buildCommand: npm install && npm run build
     staticPublishPath: dist
