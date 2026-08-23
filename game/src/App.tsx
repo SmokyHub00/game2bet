@@ -7,6 +7,7 @@ import Wallet from './pages/Wallet';
 import Referrals from './pages/Referrals';
 import Chat from './pages/Chat';
 import CardGame from './pages/CardGame';
+import Profile from './pages/Profile';
 import Login from './pages/Login';
 import AdminLogin from './pages/AdminLogin';
 import AdminDashboard from './pages/AdminDashboard';
@@ -111,6 +112,18 @@ function App() {
                 <Header />
                 <main className="content-area">
                   <Chat />
+                </main>
+                <BottomNav />
+              </div>
+            </ProtectedRoute>
+          } />
+
+          <Route path="/profile" element={
+            <ProtectedRoute>
+              <div className="app-layout shadow">
+                <Header />
+                <main className="content-area">
+                  <Profile />
                 </main>
                 <BottomNav />
               </div>

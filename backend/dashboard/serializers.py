@@ -12,7 +12,7 @@ class UserSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = DashboardUser
-        fields = ['id', 'name', 'email', 'balance', 'play_credits', 'referral_code', 'referred_by_email', 'status', 'role', 'last_active', 'created_at']
+        fields = ['id', 'name', 'email', 'avatar', 'phone_number', 'balance', 'play_credits', 'referral_code', 'referred_by_email', 'status', 'role', 'last_active', 'created_at']
 
     def get_referred_by_email(self, obj):
         return obj.referred_by.email if obj.referred_by else None
@@ -174,4 +174,23 @@ class CardGameSerializer(serializers.ModelSerializer):
 
     def get_user_email(self, obj):
         return obj.user.email
+
+
+class ChangePasswordSerializer(serializers.Serializer):
+    user_id = serializers.IntegerField()
+    current_password = serializers.CharField(write_only=True)
+    new_password = serializers.CharField(min_length=6, write_only=True)
+    confirm_new_password = serializers.CharField(min_length=6, write_only=True)
+
+    def validate(self, data):
+        if data['new_password'] != data['confirm_new_password']:
+            raise serializers.ValidationError({'confirm_new_password': 'New passwords do not match.'})
+        return data
+
+
+class ProfileUpdateSerializer(serializers.Serializer):
+    user_id = serializers.IntegerField()
+    name = serializers.CharField(required=False, allow_blank=True)
+    avatar = serializers.CharField(required=False, allow_blank=True)
+
 

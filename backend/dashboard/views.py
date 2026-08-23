@@ -16,6 +16,8 @@ from .serializers import (
     NotificationSerializer,
     CardGameSerializer,
     SendNotificationSerializer,
+    ChangePasswordSerializer,
+    ProfileUpdateSerializer,
 )
 
 
@@ -134,7 +136,9 @@ def user_login(request):
         'user': {
             'id': user.id,
             'name': user.name,
+            'username': user.username,
             'email': user.email,
+            'avatar': user.avatar,
             'role': user.role,
             'balance': float(user.balance),
             'play_credits': float(user.play_credits),
@@ -157,7 +161,9 @@ def user_register(request):
             'user': {
                 'id': user.id,
                 'name': user.name,
+                'username': user.username,
                 'email': user.email,
+                'avatar': user.avatar,
                 'role': user.role,
                 'play_credits': float(user.play_credits),
                 'referral_code': user.referral_code,
@@ -257,22 +263,40 @@ def chat_send(request):
     message = request.data.get('message', '').strip()
     role = request.data.get('role', 'user')
 
-    if not sender_id or not user_id:
-        return Response({'detail': 'sender_id and user_id are required.'}, status=status.HTTP_400_BAD_REQUEST)
+    if not user_id:
+        return Response({'detail': 'user_id is required.'}, status=status.HTTP_400_BAD_REQUEST)
 
     if not message:
         return Response({'detail': 'Message is required.'}, status=status.HTTP_400_BAD_REQUEST)
 
     try:
-        sender = DashboardUser.objects.get(id=sender_id)
         support_user = DashboardUser.objects.get(id=user_id)
     except DashboardUser.DoesNotExist:
-        return Response({'detail': 'Sender or user not found.'}, status=status.HTTP_404_NOT_FOUND)
+        return Response({'detail': 'Target user not found.'}, status=status.HTTP_404_NOT_FOUND)
+
+    sender = None
+    if sender_id:
+        sender = DashboardUser.objects.filter(id=sender_id).first()
+
+    if sender is None:
+        if role == 'admin':
+            sender = DashboardUser.objects.filter(role='admin').first() or ensure_default_admin()
+        else:
+            sender = support_user
 
     if role not in ['user', 'admin']:
         return Response({'detail': 'Invalid chat role.'}, status=status.HTTP_400_BAD_REQUEST)
 
     chat = ChatMessage.objects.create(user=support_user, sender=sender, message=message, role=role)
+
+    if role == 'admin':
+        Notification.objects.create(
+            user=support_user,
+            title='Support Reply',
+            message=f'Support: "{message[:60]}..."' if len(message) > 60 else f'Support: "{message}"',
+            is_read=False,
+        )
+
     return Response(ChatMessageSerializer(chat).data, status=status.HTTP_201_CREATED)
 
 
@@ -569,4 +593,183 @@ def card_game_history(request):
         return Response(CardGameSerializer(games, many=True).data)
     except Exception as e:
         return Response({'detail': str(e)}, status=status.HTTP_400_BAD_REQUEST)
+
+
+@api_view(['POST'])
+def user_change_password(request):
+    """Change user password"""
+    serializer = ChangePasswordSerializer(data=request.data)
+    if not serializer.is_valid():
+        first_err = next(iter(serializer.errors.values()))[0] if serializer.errors else 'Invalid input.'
+        return Response({'errors': serializer.errors, 'detail': first_err}, status=status.HTTP_400_BAD_REQUEST)
+
+    user_id = serializer.validated_data['user_id']
+    current_password = serializer.validated_data['current_password']
+    new_password = serializer.validated_data['new_password']
+
+    try:
+        user = DashboardUser.objects.get(id=user_id)
+    except DashboardUser.DoesNotExist:
+        return Response({'detail': 'User not found.'}, status=status.HTTP_404_NOT_FOUND)
+
+    if not user.check_password(current_password):
+        return Response({'detail': 'Current password is incorrect.'}, status=status.HTTP_400_BAD_REQUEST)
+
+    user.set_password(new_password)
+    user.save()
+
+    Notification.objects.create(
+        user=user,
+        title='Security Update',
+        message='Your account password has been changed successfully.',
+        is_read=False,
+    )
+
+    return Response({'message': 'Password changed successfully.'}, status=status.HTTP_200_OK)
+
+
+@api_view(['POST'])
+def user_update_profile(request):
+    """Update user profile information like avatar or name"""
+    serializer = ProfileUpdateSerializer(data=request.data)
+    if not serializer.is_valid():
+        return Response({'errors': serializer.errors}, status=status.HTTP_400_BAD_REQUEST)
+
+    user_id = serializer.validated_data['user_id']
+    try:
+        user = DashboardUser.objects.get(id=user_id)
+    except DashboardUser.DoesNotExist:
+        return Response({'detail': 'User not found.'}, status=status.HTTP_404_NOT_FOUND)
+
+    if 'name' in serializer.validated_data and serializer.validated_data['name']:
+        user.name = serializer.validated_data['name'].strip()
+    if 'avatar' in serializer.validated_data:
+        user.avatar = serializer.validated_data['avatar'].strip()
+
+    user.save()
+
+    return Response({
+        'message': 'Profile updated successfully',
+        'user': {
+            'id': user.id,
+            'name': user.name,
+            'username': user.username,
+            'email': user.email,
+            'avatar': user.avatar,
+            'role': user.role,
+            'balance': float(user.balance),
+            'play_credits': float(user.play_credits),
+            'referral_code': user.referral_code,
+            'referred_by': user.referred_by_id,
+        }
+    }, status=status.HTTP_200_OK)
+
+
+@api_view(['GET'])
+def user_profile_stats(request):
+    """Get detailed user profile and referral statistics"""
+    user_id = request.GET.get('user_id')
+    if not user_id:
+        return Response({'detail': 'user_id is required'}, status=status.HTTP_400_BAD_REQUEST)
+
+    try:
+        user = DashboardUser.objects.get(id=user_id)
+    except DashboardUser.DoesNotExist:
+        return Response({'detail': 'User not found.'}, status=status.HTTP_404_NOT_FOUND)
+
+    user_referrals = Referral.objects.filter(referrer=user)
+    total_referrals = user_referrals.count()
+    successful_referrals = user_referrals.filter(status='active').count()
+    total_rewards = user_referrals.aggregate(total=Sum('amount'))['total'] or 0.00
+
+    return Response({
+        'user': {
+            'id': user.id,
+            'name': user.name,
+            'username': user.username,
+            'email': user.email,
+            'avatar': user.avatar,
+            'role': user.role,
+            'status': user.status,
+            'balance': float(user.balance),
+            'play_credits': float(user.play_credits),
+            'phone_number': user.phone_number,
+            'referral_code': user.referral_code,
+            'created_at': user.created_at,
+        },
+        'referral_stats': {
+            'referral_code': user.referral_code,
+            'total_referrals': total_referrals,
+            'successful_referrals': successful_referrals,
+            'total_rewards': float(total_rewards),
+        }
+    })
+
+@api_view(['POST'])
+def claim_phone_bonus(request):
+    """Claim a $5 bonus for adding a phone number."""
+    user_id = request.data.get('user_id')
+    phone_number = request.data.get('phone_number')
+
+    if not user_id or not phone_number:
+        return Response({'detail': 'User ID and phone number are required.'}, status=status.HTTP_400_BAD_REQUEST)
+
+    try:
+        user = DashboardUser.objects.get(id=user_id)
+    except DashboardUser.DoesNotExist:
+        return Response({'detail': 'User not found.'}, status=status.HTTP_404_NOT_FOUND)
+
+    if user.phone_number:
+        return Response({'detail': 'You have already added a phone number and claimed the bonus.'}, status=status.HTTP_400_BAD_REQUEST)
+
+    # In a real app, we would validate and verify the phone number here.
+    user.phone_number = f"+1 {phone_number}"
+    user.balance = user.balance + Decimal('5.00')
+    user.save(update_fields=['phone_number', 'balance'])
+
+    Notification.objects.create(
+        user=user,
+        title='Phone Bonus',
+        message='You received a $5 bonus for adding your phone number!',
+        is_read=False,
+    )
+
+    return Response({
+        'message': 'Phone number added and bonus claimed successfully!',
+        'balance': float(user.balance),
+        'phone_number': user.phone_number,
+    }, status=status.HTTP_200_OK)
+
+@api_view(['POST'])
+def user_forgot_password(request):
+    """Reset password to a temporary one and return it (Prototype only)."""
+    email = request.data.get('email')
+    if not email:
+        return Response({'detail': 'Email is required.'}, status=status.HTTP_400_BAD_REQUEST)
+
+    try:
+        user = DashboardUser.objects.get(email=email)
+    except DashboardUser.DoesNotExist:
+        # Prevent email enumeration by still returning success (optional, but typical)
+        # However, for a prototype, we can return the error so the user knows
+        return Response({'detail': 'No account found with this email address.'}, status=status.HTTP_404_NOT_FOUND)
+
+    import random
+    import string
+    temp_password = ''.join(random.choices(string.ascii_letters + string.digits, k=10)) + '!'
+    
+    user.set_password(temp_password)
+    user.save()
+
+    Notification.objects.create(
+        user=user,
+        title='Password Reset',
+        message='Your password was recently reset.',
+        is_read=False,
+    )
+
+    return Response({
+        'message': f'Password successfully reset. Your temporary password is: {temp_password} . Please login and change it immediately.'
+    }, status=status.HTTP_200_OK)
+
 

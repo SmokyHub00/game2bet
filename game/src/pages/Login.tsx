@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { FaDice } from 'react-icons/fa';
+import { FaDice, FaEye, FaEyeSlash } from 'react-icons/fa';
 import { useBalance } from '../context/BalanceContext';
 
 const Login = () => {
@@ -15,6 +15,39 @@ const Login = () => {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
     const [success, setSuccess] = useState('');
+    const [showPassword, setShowPassword] = useState(false);
+    const [showForgotModal, setShowForgotModal] = useState(false);
+    const [forgotEmail, setForgotEmail] = useState('');
+    const [forgotLoading, setForgotLoading] = useState(false);
+    const [forgotError, setForgotError] = useState('');
+    const [forgotSuccess, setForgotSuccess] = useState('');
+
+    const handleForgotPassword = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setForgotLoading(true);
+        setForgotError('');
+        setForgotSuccess('');
+
+        try {
+            const response = await fetch('http://localhost:8000/api/user/forgot-password/', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email: forgotEmail })
+            });
+            const data = await response.json();
+            
+            if (response.ok) {
+                setForgotSuccess(data.message);
+                // We keep the modal open so the user can read their temporary password
+            } else {
+                setForgotError(data.detail || 'Failed to reset password.');
+            }
+        } catch (error) {
+            setForgotError('Connection error. Please try again.');
+        } finally {
+            setForgotLoading(false);
+        }
+    };
 
     const handleLogin = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -205,16 +238,39 @@ const Login = () => {
                         </div>
 
                         <div className="mb-4 position-relative z-1">
-                            <label className="text-secondary small mb-1 fw-bold">Password</label>
-                            <input 
-                                type="password" 
-                                className="form-control auth-input bg-dark text-light scale-focus border-secondary px-3 py-3" 
-                                style={{ borderRadius: '12px', fontSize: '16px' }} 
-                                placeholder="Enter your password"
-                                value={password}
-                                onChange={(e) => setPassword(e.target.value)}
-                                required
-                            />
+                            <div className="d-flex justify-content-between align-items-center mb-1">
+                                <label className="text-secondary small fw-bold mb-0">Password</label>
+                                {!isSign && (
+                                    <span 
+                                        className="text-primary-green small fw-bold hover-scale" 
+                                        style={{ cursor: 'pointer', fontSize: '12px' }}
+                                        onClick={() => setShowForgotModal(true)}
+                                    >
+                                        Forgot Password?
+                                    </span>
+                                )}
+                            </div>
+                            <div style={{ position: 'relative' }}>
+                                <input 
+                                    type={showPassword ? 'text' : 'password'} 
+                                    className="form-control auth-input bg-dark text-light scale-focus border-secondary px-3 py-3" 
+                                    style={{ borderRadius: '12px', fontSize: '16px', paddingRight: '48px' }} 
+                                    placeholder="Enter your password"
+                                    value={password}
+                                    onChange={(e) => setPassword(e.target.value)}
+                                    required
+                                />
+                                <span
+                                    onClick={() => setShowPassword(!showPassword)}
+                                    style={{ 
+                                        position: 'absolute', right: '14px', top: '50%', transform: 'translateY(-50%)',
+                                        cursor: 'pointer', color: '#9aa0a6', fontSize: '16px', lineHeight: 1,
+                                        background: 'none', border: 'none', padding: '4px'
+                                    }}
+                                >
+                                    {showPassword ? <FaEyeSlash /> : <FaEye />}
+                                </span>
+                            </div>
                         </div>
 
                         {isSign && (
@@ -256,6 +312,76 @@ const Login = () => {
                     </p>
                 </div>
             </div>
+
+            {/* Forgot Password Modal */}
+            {showForgotModal && (
+                <>
+                    <div 
+                        className="modal-backdrop fade show" 
+                        style={{ backgroundColor: 'rgba(0,0,0,0.85)', backdropFilter: 'blur(5px)', zIndex: 1040 }}
+                        onClick={() => { setShowForgotModal(false); setForgotSuccess(''); setForgotError(''); }}
+                    ></div>
+                    <div className="modal fade show d-block" tabIndex={-1} style={{ zIndex: 1050 }}>
+                        <div className="modal-dialog modal-dialog-centered">
+                            <div className="modal-content bg-dark text-light border border-secondary shadow-lg rounded-4 overflow-hidden" style={{ animation: 'fadeUp 0.3s ease-out' }}>
+                                <div className="modal-header border-0 pb-0 position-relative">
+                                    <h5 className="modal-title w-100 text-center fw-bold mt-2">Reset Password</h5>
+                                    <button 
+                                        type="button" 
+                                        className="btn-close btn-close-white position-absolute" 
+                                        style={{ top: '15px', right: '15px', opacity: 0.8 }}
+                                        onClick={() => { setShowForgotModal(false); setForgotSuccess(''); setForgotError(''); }}
+                                        aria-label="Close"
+                                    ></button>
+                                </div>
+                                <div className="modal-body px-4 pb-4 pt-3 text-center">
+                                    {!forgotSuccess ? (
+                                        <>
+                                            <p className="text-secondary small mb-4">Enter your email address and we'll send you a temporary password.</p>
+                                            
+                                            {forgotError && <div className="alert alert-danger small py-2 mb-3">{forgotError}</div>}
+
+                                            <form onSubmit={handleForgotPassword}>
+                                                <div className="form-group mb-4 text-start">
+                                                    <input 
+                                                        type="email" 
+                                                        className="form-control auth-input bg-black text-light border border-secondary py-3 px-3 scale-focus"
+                                                        style={{ borderRadius: '12px' }}
+                                                        placeholder="name@example.com"
+                                                        value={forgotEmail}
+                                                        onChange={(e) => setForgotEmail(e.target.value)}
+                                                        required
+                                                    />
+                                                </div>
+                                                
+                                                <button 
+                                                    type="submit"
+                                                    className="btn btn-primary-green w-100 py-3 fw-bold rounded-pill hover-scale shadow"
+                                                    disabled={forgotLoading || !forgotEmail.trim()}
+                                                >
+                                                    {forgotLoading ? 'Processing...' : 'Reset Password'}
+                                                </button>
+                                            </form>
+                                        </>
+                                    ) : (
+                                        <div className="py-3">
+                                            <div className="alert alert-success small mb-4 p-3" style={{ borderRadius: '12px', border: '1px solid #00ff73', backgroundColor: 'rgba(0, 255, 113, 0.1)' }}>
+                                                {forgotSuccess}
+                                            </div>
+                                            <button 
+                                                className="btn btn-secondary w-100 py-2 fw-semibold rounded-pill"
+                                                onClick={() => { setShowForgotModal(false); setForgotSuccess(''); setForgotError(''); }}
+                                            >
+                                                Back to Login
+                                            </button>
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </>
+            )}
         </div>
     );
 };

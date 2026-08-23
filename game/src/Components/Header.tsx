@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { FaBell, FaUserCircle, FaDice, FaSignOutAlt } from 'react-icons/fa';
+import { FaBell, FaUserCircle, FaDice, FaSignOutAlt, FaUser } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
 import { useBalance } from '../context/BalanceContext';
 
@@ -12,7 +12,9 @@ interface Notification {
 interface User {
     id: number;
     name: string;
+    username?: string;
     email: string;
+    avatar?: string;
     role: string;
     balance: number;
     referral_code?: string | null;
@@ -73,7 +75,7 @@ const Header = () => {
             console.error('Failed to parse user data:', err);
             localStorage.removeItem('user');
         }
-    }, []); // Only run on mount — avoids re-registering interval on every balance change
+    }, []);
 
     const fetchNotifications = async (userId?: number) => {
         try {
@@ -178,14 +180,30 @@ const Header = () => {
 
                 <div className="position-relative">
                     <button 
-                        className="icon-btn btn-transparent avatar-btn hover-scale" 
+                        className="icon-btn btn-transparent avatar-btn hover-scale d-flex align-items-center justify-content-center" 
                         onClick={handleProfileClick}
-                        title={user ? 'Logout' : 'Login'}
+                        title={user ? 'Profile' : 'Login'}
                     >
-                        <FaUserCircle size={24} />
+                        {user?.avatar && (user.avatar.startsWith('http') || user.avatar.startsWith('data:image')) ? (
+                            <img 
+                                src={user.avatar} 
+                                alt="avatar" 
+                                className="rounded-circle border border-success" 
+                                style={{ width: '28px', height: '28px', objectFit: 'cover' }} 
+                            />
+                        ) : user?.avatar ? (
+                            <span 
+                                className="rounded-circle d-flex align-items-center justify-content-center bg-dark border border-success" 
+                                style={{ width: '28px', height: '28px', fontSize: '15px' }}
+                            >
+                                {user.avatar}
+                            </span>
+                        ) : (
+                            <FaUserCircle size={24} />
+                        )}
                     </button>
 
-                    {/* Logout Dropdown Menu */}
+                    {/* Profile Dropdown Menu with strictly 2 options */}
                     {user && showProfileMenu && (
                         <>
                             <div
@@ -193,24 +211,26 @@ const Header = () => {
                                 style={{ zIndex: 1040 }}
                                 onClick={() => setShowProfileMenu(false)}
                             ></div>
-                            <div className="profile-dropdown position-absolute fade-in" style={{ top: '60px', right: '0', background: '#242424', padding: '12px 0', borderRadius: '12px', border: '1px solid #333', zIndex: 1050, width: '200px', boxShadow: '0 4px 12px rgba(0,0,0,0.5)' }}>
-                                <div className="px-3 py-3 border-bottom border-dark">
-                                    <p className="mb-1 text-light small fw-bold">{user.name}</p>
-                                    <p className="mb-0 text-secondary text-truncate" style={{ fontSize: '12px' }}>{user.email}</p>
-                                </div>
-
-                                <div className="px-3 py-3 border-bottom border-dark">
-                                    <p className="mb-1 text-secondary small">Referral code</p>
-                                    <p className="mb-0 text-primary-green fw-bold small">{user.referral_code || 'Not available'}</p>
-                                </div>
-
+                            <div className="profile-dropdown position-absolute fade-in" style={{ top: '50px', right: '0', background: '#202020', padding: '8px 0', borderRadius: '12px', border: '1px solid #333', zIndex: 1050, width: '180px', boxShadow: '0 8px 24px rgba(0,0,0,0.7)' }}>
                                 <button
-                                    className="w-100 text-start px-3 py-3 border-0 bg-transparent text-danger hover-scale d-flex align-items-center gap-2"
-                                    style={{ cursor: 'pointer' }}
+                                    className="w-100 text-start px-3 py-2 border-0 bg-transparent text-light hover-scale d-flex align-items-center gap-2"
+                                    style={{ cursor: 'pointer', transition: 'background 0.2s', fontSize: '14px' }}
+                                    onClick={() => {
+                                        setShowProfileMenu(false);
+                                        navigate('/profile');
+                                    }}
+                                >
+                                    <FaUser className="text-primary-green" size={14} />
+                                    <span>My Profile</span>
+                                </button>
+                                <div className="border-bottom border-dark my-1"></div>
+                                <button
+                                    className="w-100 text-start px-3 py-2 border-0 bg-transparent text-danger hover-scale d-flex align-items-center gap-2"
+                                    style={{ cursor: 'pointer', transition: 'background 0.2s', fontSize: '14px' }}
                                     onClick={handleLogout}
                                 >
-                                    <FaSignOutAlt size={16} />
-                                    Logout
+                                    <FaSignOutAlt size={14} />
+                                    <span>Logout</span>
                                 </button>
                             </div>
                         </>
@@ -218,54 +238,35 @@ const Header = () => {
                 </div>
             </div>
 
-            {showNotifications && user && (
-                <>
-                    <div
-                        className="position-fixed top-0 start-0 w-100 h-100"
-                        style={{ zIndex: 1040 }}
-                        onClick={() => setShowNotifications(false)}
-                    ></div>
-                    <div className="notifications-dropdown position-absolute" style={notificationPanelStyle}>
-                        <div className="d-flex justify-content-between align-items-center mb-2">
-                            <h6 className="mb-0 text-light fw-bold">Notifications</h6>
-                            <span className="small text-secondary fw-bold hover-scale" style={{ cursor: 'pointer' }} onClick={() => setShowNotifications(false)}>✕</span>
-                        </div>
-                        <hr className="my-2 border-secondary" />
-                        
-                        {notifications.length > 0 ? (
-                            (() => {
-                                const visibleNotifications = showAllNotifications ? notifications : notifications.slice(0, 2);
-                                return (
-                                    <>
-                                        {visibleNotifications.map((notif, index) => (
-                                            <div key={notif.id || index} className="notification-item py-3 border-bottom border-dark">
-                                                <small className="text-primary-green d-block fw-bold mb-1">{notif.title}</small>
-                                                <span className="text-light small d-block">{notif.message}</span>
-                                            </div>
-                                        ))}
+            {/* Notification Dropdown */}
+            {showNotifications && (
+                <div className="notification-panel position-absolute" style={notificationPanelStyle}>
+                    <div className="d-flex justify-content-between align-items-center mb-2">
+                        <h6 className="mb-0 fw-bold">Notifications</h6>
+                        <span
+                            className="badge bg-dark text-primary-green hover-scale"
+                            style={{ cursor: 'pointer', fontSize: '10px' }}
+                            onClick={() => setShowAllNotifications(!showAllNotifications)}
+                        >
+                            {showAllNotifications ? 'Collapse' : 'View All'}
+                        </span>
+                    </div>
 
-                                        {notifications.length > 2 && (
-                                            <div className="pt-3 text-center">
-                                                <button
-                                                    type="button"
-                                                    className="btn btn-link p-0 text-primary-green small fw-bold text-decoration-underline"
-                                                    onClick={() => setShowAllNotifications(!showAllNotifications)}
-                                                    style={{ textDecoration: 'underline' }}
-                                                >
-                                                    {showAllNotifications ? 'Show less' : 'View more'}
-                                                </button>
-                                            </div>
-                                        )}
-                                    </>
-                                );
-                            })()
-                        ) : (
-                            <div className="py-3 text-center">
-                                <span className="text-secondary small">No notifications yet</span>
+                    <div className="notification-list">
+                        {(showAllNotifications ? notifications : notifications.slice(0, 3)).map((notif, index) => (
+                            <div key={index} className="notification-item p-2 mb-2 rounded bg-dark border border-secondary">
+                                <div className="d-flex justify-content-between">
+                                    <span className="text-primary-green small fw-bold">{notif.title}</span>
+                                    <span className="text-muted" style={{ fontSize: '10px' }}>Now</span>
+                                </div>
+                                <p className="mb-0 text-light small" style={{ fontSize: '12px' }}>{notif.message}</p>
                             </div>
+                        ))}
+                        {notifications.length === 0 && (
+                            <div className="text-center text-muted small py-2">No new notifications</div>
                         )}
                     </div>
-                </>
+                </div>
             )}
         </header>
     );

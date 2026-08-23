@@ -17,7 +17,9 @@ class DashboardUser(AbstractUser):
     ]
 
     name = models.CharField(max_length=100, default='User')
+    avatar = models.TextField(blank=True, default='')
     email = models.EmailField(unique=True)
+    phone_number = models.CharField(max_length=20, blank=True, null=True)
     balance = models.DecimalField(max_digits=12, decimal_places=2, default=0.00)
     play_credits = models.DecimalField(max_digits=12, decimal_places=2, default=0.00)
     referral_code = models.CharField(max_length=12, unique=True, blank=True, null=True)

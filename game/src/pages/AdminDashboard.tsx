@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { NavLink, Route, Routes, useNavigate } from 'react-router-dom';
 import { FaGamepad, FaUsers, FaWallet, FaUserFriends, FaCommentDots, FaTachometerAlt, FaBars, FaTimes, FaSignOutAlt, FaShieldAlt } from 'react-icons/fa';
 
@@ -353,7 +353,7 @@ const UsersAdmin = () => {
               <th>Name</th>
               <th>Email</th>
               <th>Referral Code</th>
-              <th>Play Credits</th>
+              <th>Phone Number</th>
               <th>Status</th>
               <th>Balance</th>
               <th>Action</th>
@@ -365,7 +365,7 @@ const UsersAdmin = () => {
                 <td>{user.name}</td>
                 <td>{user.email}</td>
                 <td>{user.referral_code || '—'}</td>
-                <td>{Number(user.play_credits || 0).toFixed(2)} pts</td>
+                <td>{user.phone_number || 'Not Added'}</td>
                 <td><span className={`status-badge ${user.status}`}>{user.status}</span></td>
                 <td>{currency(user.balance)}</td>
                 <td>
@@ -460,20 +460,12 @@ const UsersAdmin = () => {
             <div style={{ marginBottom: '20px', color: '#ddd' }}>
               <p style={{ margin: '6px 0' }}><strong>Email:</strong> {selectedUser.email}</p>
               <p style={{ margin: '6px 0' }}><strong>Referral Code:</strong> {selectedUser.referral_code || 'Not assigned'}</p>
-              <p style={{ margin: '6px 0' }}><strong>Play Credits:</strong> {Number(selectedUser.play_credits || 0).toFixed(2)} pts</p>
+              <p style={{ margin: '6px 0' }}><strong>Phone Number:</strong> {selectedUser.phone_number || 'Not Added'}</p>
               <p style={{ margin: '6px 0' }}><strong>Status:</strong> {selectedUser.status}</p>
               <p style={{ margin: '6px 0' }}><strong>Balance:</strong> {currency(selectedUser.balance)}</p>
             </div>
 
-            <div style={{ marginBottom: '18px', padding: '12px 14px', background: '#151515', border: '1px solid #2e2e2e', borderRadius: '10px' }}>
-              <p style={{ margin: '0 0 8px', color: '#fff', fontWeight: 'bold' }}>Conversion Summary</p>
-              <p style={{ margin: '4px 0', color: '#ddd' }}>
-                <strong>Cash Amount:</strong> {currency(selectedUser.balance || 0)}
-              </p>
-              <p style={{ margin: '4px 0', color: '#ddd' }}>
-                <strong>Play Credits:</strong> {(Number(selectedUser.balance || 0) / 1).toFixed(2)} pts
-              </p>
-            </div>
+            {/* Conversion summary removed as per request */}
 
             <button
               onClick={() => {
@@ -771,9 +763,10 @@ const ChatAdmin = () => {
   const [messages, setMessages] = useState<any[]>([]);
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
+  const adminChatEndRef = useRef<HTMLDivElement | null>(null);
 
   const adminUser = useMemo(() => {
-    const raw = localStorage.getItem('adminUser');
+    const raw = localStorage.getItem('adminUser') || localStorage.getItem('user');
     if (!raw) return null;
     try {
       return JSON.parse(raw);
@@ -815,13 +808,17 @@ const ChatAdmin = () => {
   useEffect(() => {
     if (selectedUserId) {
       loadMessages(selectedUserId);
-      const timer = setInterval(() => loadMessages(selectedUserId), 4000);
+      const timer = setInterval(() => loadMessages(selectedUserId), 3000);
       return () => clearInterval(timer);
     }
   }, [selectedUserId]);
 
+  useEffect(() => {
+    adminChatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [messages]);
+
   const handleSendMessage = async () => {
-    if (!adminUser || !selectedUserId || !draft.trim()) return;
+    if (!selectedUserId || !draft.trim()) return;
     setSending(true);
 
     try {
@@ -829,7 +826,7 @@ const ChatAdmin = () => {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          sender_id: adminUser.id,
+          sender_id: adminUser?.id || undefined,
           user_id: selectedUserId,
           message: draft.trim(),
           role: 'admin',
@@ -837,28 +834,35 @@ const ChatAdmin = () => {
       });
 
       if (!response.ok) {
-        throw new Error('Could not send reply.');
+        const errData = await response.json().catch(() => ({}));
+        throw new Error(errData.detail || 'Could not send reply.');
       }
 
       setDraft('');
       await loadMessages(selectedUserId);
-    } catch (error) {
-      console.error(error);
+      setTimeout(() => {
+        adminChatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+      }, 50);
+    } catch (error: any) {
+      console.error('Failed to send reply:', error);
+      alert(error.message || 'Could not send reply.');
     } finally {
       setSending(false);
     }
   };
 
+  const currentSelectedUser = supportUsers.find((u) => u.id === selectedUserId);
+
   return (
     <div className="admin-panel">
       <h2>Chat support</h2>
-      <div style={{ display: 'grid', gridTemplateColumns: '250px 1fr', gap: '20px', height: '600px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: '260px 1fr', gap: '20px', height: '620px' }}>
         {/* Support Tickets List */}
-        <div style={{ backgroundColor: '#1a1a1a', borderRadius: '12px', border: '1px solid #333', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
-          <div style={{ padding: '15px', borderBottom: '1px solid #333', backgroundColor: '#242424' }}>
-            <h6 className="mb-0 text-light fw-bold">User</h6>
+        <div style={{ backgroundColor: '#111b22', borderRadius: '14px', border: '1px solid #223440', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+          <div style={{ padding: '16px', borderBottom: '1px solid #223440', backgroundColor: '#16242d' }}>
+            <h6 className="mb-0 text-light fw-bold">Active Conversations ({supportUsers.length})</h6>
           </div>
-          <div style={{ flex: 1, overflowY: 'auto' }}>
+          <div className="admin-chat-scroll" style={{ flex: 1, overflowY: 'auto' }}>
             {supportUsers.length > 0 ? (
               supportUsers.map((u) => (
                 <button
@@ -866,91 +870,99 @@ const ChatAdmin = () => {
                   onClick={() => setSelectedUserId(u.id)}
                   style={{
                     width: '100%',
-                    padding: '12px 15px',
+                    padding: '14px 16px',
                     border: 'none',
-                    backgroundColor: selectedUserId === u.id ? '#00ff73' : 'transparent',
-                    color: selectedUserId === u.id ? '#000' : '#ccc',
+                    backgroundColor: selectedUserId === u.id ? 'rgba(20, 241, 149, 0.15)' : 'transparent',
+                    borderLeft: selectedUserId === u.id ? '4px solid #14f195' : '4px solid transparent',
+                    color: selectedUserId === u.id ? '#14f195' : '#edf6ff',
                     textAlign: 'left',
                     cursor: 'pointer',
-                    borderBottom: '1px solid #333',
+                    borderBottom: '1px solid rgba(255,255,255,0.06)',
                     transition: 'all 0.2s',
-                  }}
-                  onMouseEnter={(e) => {
-                    if (selectedUserId !== u.id) {
-                      (e.target as any).style.backgroundColor = '#333';
-                    }
-                  }}
-                  onMouseLeave={(e) => {
-                    if (selectedUserId !== u.id) {
-                      (e.target as any).style.backgroundColor = 'transparent';
-                    }
                   }}
                 >
                   <div className="small fw-bold">{u.name}</div>
-                  <div className="text-truncate" style={{ fontSize: '11px', opacity: 0.7 }}>{u.email}</div>
+                  <div className="text-truncate" style={{ fontSize: '11px', color: '#8ea2b4', marginTop: '2px' }}>{u.email}</div>
                 </button>
               ))
             ) : (
-              <div style={{ padding: '15px', textAlign: 'center', color: '#999', fontSize: '14px' }}>No support tickets</div>
+              <div style={{ padding: '24px', textAlign: 'center', color: '#8ea2b4', fontSize: '14px' }}>No support conversations yet</div>
             )}
           </div>
         </div>
 
-        {/* Chat Area */}
-        <div style={{ display: 'flex', flexDirection: 'column', backgroundColor: '#1a1a1a', borderRadius: '12px', border: '1px solid #333' }}>
+        {/* Chat Messages and Reply Area */}
+        <div style={{ display: 'flex', flexDirection: 'column', backgroundColor: '#111b22', borderRadius: '14px', border: '1px solid #223440', overflow: 'hidden' }}>
           {selectedUserId ? (
             <>
-              <div style={{ padding: '15px', borderBottom: '1px solid #333', backgroundColor: '#242424' }}>
-                <h6 className="mb-0 text-light fw-bold">{supportUsers.find((u) => u.id === selectedUserId)?.name || 'Chat'}</h6>
-                <small className="text-secondary">{supportUsers.find((u) => u.id === selectedUserId)?.email}</small>
+              <div style={{ padding: '16px 20px', borderBottom: '1px solid #223440', backgroundColor: '#16242d', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <div>
+                  <h6 className="mb-0 text-light fw-bold">{currentSelectedUser?.name || 'Customer'}</h6>
+                  <small style={{ color: '#8ea2b4', fontSize: '12px' }}>{currentSelectedUser?.email}</small>
+                </div>
+                <span className="status-badge live">Live Chat</span>
               </div>
-              <div style={{ flex: 1, overflowY: 'auto', padding: '15px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                {messages.map((item) => (
-                  <div key={item.id} className={`chat-bubble ${item.role}`}>
-                    <small>{item.sender_name || item.sender_email || `User ${item.sender}`}</small>
-                    <p>{item.message}</p>
+
+              <div className="admin-chat-scroll" style={{ flex: 1, overflowY: 'auto', padding: '20px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                {messages.length === 0 ? (
+                  <div style={{ textAlign: 'center', color: '#8ea2b4', margin: 'auto', fontSize: '14px' }}>
+                    No messages in this ticket yet.
                   </div>
-                ))}
+                ) : (
+                  messages.map((item) => (
+                    <div key={item.id} className={`chat-bubble ${item.role === 'admin' ? 'admin' : 'user'}`}>
+                      <small>{item.role === 'admin' ? 'Support (You)' : (item.sender_name || currentSelectedUser?.name || 'Customer')}</small>
+                      <p style={{ margin: 0, fontSize: '14px', lineHeight: 1.4 }}>{item.message}</p>
+                    </div>
+                  ))
+                )}
+                <div ref={adminChatEndRef} />
               </div>
-              <div style={{ padding: '15px', borderTop: '1px solid #333', display: 'flex', gap: '12px' }}>
+
+              <div style={{ padding: '16px 20px', borderTop: '1px solid #223440', backgroundColor: '#16242d', display: 'flex', gap: '12px' }}>
                 <input
                   type="text"
                   value={draft}
                   onChange={(e) => setDraft(e.target.value)}
                   onKeyDown={(e) => {
-                    if (e.key === 'Enter' && !sending) {
+                    if (e.key === 'Enter' && !sending && draft.trim()) {
                       handleSendMessage();
                     }
                   }}
-                  placeholder="Type your reply..."
+                  placeholder="Type a reply to the customer..."
                   style={{
                     flex: 1,
-                    backgroundColor: '#242424',
-                    color: '#fff',
-                    border: '1px solid #333',
+                    backgroundColor: '#111b22',
+                    color: '#edf6ff',
+                    border: '1px solid #223440',
                     borderRadius: '10px',
-                    padding: '10px 12px',
+                    padding: '12px 16px',
+                    fontSize: '14px',
+                    outline: 'none',
                   }}
                 />
                 <button
                   onClick={handleSendMessage}
                   disabled={sending || !draft.trim()}
                   style={{
-                    backgroundColor: sending ? '#555' : '#00ff73',
-                    color: '#000',
+                    backgroundColor: sending || !draft.trim() ? '#223440' : '#14f195',
+                    color: sending || !draft.trim() ? '#8ea2b4' : '#0a0f14',
                     border: 'none',
                     borderRadius: '10px',
-                    padding: '10px 16px',
-                    fontWeight: 'bold',
-                    cursor: sending ? 'not-allowed' : 'pointer',
+                    padding: '12px 20px',
+                    fontWeight: 700,
+                    cursor: sending || !draft.trim() ? 'not-allowed' : 'pointer',
+                    transition: 'all 0.2s',
                   }}
                 >
-                  {sending ? '...' : 'Send'}
+                  {sending ? 'Sending...' : 'Reply'}
                 </button>
               </div>
             </>
           ) : (
-            <div style={{ padding: '30px', textAlign: 'center', color: '#999' }}>Select a user to view chat</div>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 1, color: '#8ea2b4' }}>
+              Select a conversation from the left to start chatting
+            </div>
           )}
         </div>
       </div>

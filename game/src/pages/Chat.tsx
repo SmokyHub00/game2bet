@@ -112,73 +112,59 @@ const Chat = () => {
                 </div>
             </div>
 
-            <div className="flex-grow-1 overflow-auto d-flex flex-column gap-2 mb-3 pb-2" style={{ scrollBehavior: 'smooth', padding: '10px 0' }}>
-                {messages.map((message) => {
-                    const isUser = message.role === 'user' || message.sender === user.id;
+            <div className="chat-scroll-area flex-grow-1 d-flex flex-column gap-2 mb-3 pe-2" style={{ scrollBehavior: 'smooth', padding: '10px 0' }}>
+                {messages.length === 0 ? (
+                    <div className="text-center text-secondary my-auto py-5">
+                        <small>No messages yet. Send a message to start conversation with Support.</small>
+                    </div>
+                ) : (
+                    messages.map((message) => {
+                        const isUser = message.role === 'user' || message.sender === user.id;
 
-                    return (
-                        <div key={message.id} className={`d-flex w-100 ${isUser ? 'justify-content-end' : 'justify-content-start'}`} style={{ paddingRight: isUser ? '15px' : '0', paddingLeft: isUser ? '0' : '15px' }}>
-                            <div
-                                style={{
-                                    maxWidth: '70%',
-                                    display: 'flex',
-                                    flexDirection: 'column',
-                                    alignItems: isUser ? 'flex-end' : 'flex-start',
-                                }}
-                            >
-                                {!isUser && (
-                                    <small className="d-block mb-1 text-secondary" style={{ fontSize: '12px', paddingLeft: '8px' }}>
-                                        {message.sender_name || 'Support'}
-                                    </small>
-                                )}
+                        return (
+                            <div key={message.id} className={`d-flex w-100 ${isUser ? 'justify-content-end' : 'justify-content-start'}`} style={{ paddingRight: isUser ? '10px' : '0', paddingLeft: isUser ? '0' : '10px' }}>
                                 <div
                                     style={{
-                                        backgroundColor: isUser ? '#00ff73' : '#333',
-                                        color: isUser ? '#000' : '#fff',
-                                        padding: '10px 14px',
-                                        borderRadius: '18px',
-                                        position: 'relative',
-                                        wordWrap: 'break-word',
-                                        wordBreak: 'break-word',
-                                        boxShadow: '0 2px 8px rgba(0,0,0,0.3)',
-                                        fontSize: '14px',
-                                        lineHeight: '1.4',
+                                        maxWidth: '75%',
+                                        display: 'flex',
+                                        flexDirection: 'column',
+                                        alignItems: isUser ? 'flex-end' : 'flex-start',
                                     }}
                                 >
-                                    {message.message}
-                                    {/* Call out pointer */}
+                                    {!isUser && (
+                                        <small className="d-block mb-1 text-secondary" style={{ fontSize: '11px', paddingLeft: '8px' }}>
+                                            {message.sender_name || 'Support Desk'}
+                                        </small>
+                                    )}
                                     <div
                                         style={{
-                                            position: 'absolute',
-                                            width: '0',
-                                            height: '0',
-                                            borderStyle: 'solid',
-                                            bottom: '-8px',
-                                            ...(isUser
-                                                ? {
-                                                    right: '12px',
-                                                    borderWidth: '8px 8px 0 0',
-                                                    borderColor: '#00ff73 transparent transparent transparent',
-                                                  }
-                                                : {
-                                                    left: '12px',
-                                                    borderWidth: '8px 0 0 8px',
-                                                    borderColor: '#333 transparent transparent transparent',
-                                                  }
-                                            ),
+                                            backgroundColor: isUser ? '#00ff73' : '#282828',
+                                            color: isUser ? '#000' : '#f5f5f5',
+                                            padding: '10px 14px',
+                                            borderRadius: '16px',
+                                            borderTopRightRadius: isUser ? '4px' : '16px',
+                                            borderTopLeftRadius: !isUser ? '4px' : '16px',
+                                            position: 'relative',
+                                            wordWrap: 'break-word',
+                                            wordBreak: 'break-word',
+                                            boxShadow: '0 2px 8px rgba(0,0,0,0.3)',
+                                            fontSize: '14px',
+                                            lineHeight: '1.4',
+                                            border: isUser ? 'none' : '1px solid #383838',
                                         }}
-                                    />
+                                    >
+                                        {message.message}
+                                    </div>
+                                    {isUser && (
+                                        <small className="d-block mt-1 text-secondary" style={{ fontSize: '11px', paddingRight: '8px' }}>
+                                            You
+                                        </small>
+                                    )}
                                 </div>
-                                {isUser && (
-                                    <small className="d-block mt-1 text-secondary" style={{ fontSize: '12px', paddingRight: '8px' }}>
-                                        You
-                                    </small>
-                                )}
                             </div>
-                        </div>
-                    );
-                })}
-                <div ref={chatEndRef} />
+                        );
+                    })
+                )}
                 <div ref={chatEndRef} />
             </div>
 

@@ -22,4 +22,9 @@ urlpatterns = [
     path('card-game/start/', views.card_game_start, name='card_game_start'),
     path('card-game/play/', views.card_game_play, name='card_game_play'),
     path('card-game/history/', views.card_game_history, name='card_game_history'),
+    path('user/change-password/', views.user_change_password, name='user_change_password'),
+    path('user/update-profile/', views.user_update_profile, name='user_update_profile'),
+    path('user/profile-stats/', views.user_profile_stats, name='user_profile_stats'),
+    path('user/claim-phone-bonus/', views.claim_phone_bonus, name='claim_phone_bonus'),
+    path('user/forgot-password/', views.user_forgot_password, name='user_forgot_password'),
 ]

@@ -296,3 +296,50 @@ input[type=number] {
   box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5);
   filter: brightness(1.2);
 }
+
+/* Chat Custom Scrollbar */
+.chat-scroll-area {
+  overflow-y: auto !important;
+  scrollbar-width: thin !important;
+  scrollbar-color: var(--primary-green) #1a1a1a !important;
+}
+
+.chat-scroll-area::-webkit-scrollbar {
+  width: 6px !important;
+  display: block !important;
+}
+
+.chat-scroll-area::-webkit-scrollbar-track {
+  background: #151515 !important;
+  border-radius: 4px;
+}
+
+.chat-scroll-area::-webkit-scrollbar-thumb {
+  background: var(--primary-green) !important;
+  border-radius: 4px;
+}
+
+.chat-scroll-area::-webkit-scrollbar-thumb:hover {
+  background: #00cc5c !important;
+}
+
+/* Global User Button Override */
+.app-layout .content-area .btn:not(.btn-close):not(.btn-link):not(.nav-item):not(.icon-btn),
+.modal-content .btn:not(.btn-close):not(.btn-link),
+.page-content .btn:not(.btn-close):not(.btn-link) {
+  background-color: #333333 !important;
+  color: #ffffff !important;
+  border-radius: 16px !important;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4) !important;
+  border: none !important;
+  font-weight: bold !important;
+  transition: all 0.3s ease;
+}
+
+.app-layout .content-area .btn:hover:not(.btn-close):not(.btn-link):not(.nav-item):not(.icon-btn),
+.modal-content .btn:hover:not(.btn-close):not(.btn-link),
+.page-content .btn:hover:not(.btn-close):not(.btn-link) {
+  background-color: #444444 !important;
+  transform: scale(1.02);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5) !important;
+}

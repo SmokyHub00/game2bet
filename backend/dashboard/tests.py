@@ -165,3 +165,67 @@ class WalletDepositPointSyncTests(TestCase):
         user.refresh_from_db()
         self.assertEqual(user.balance, Decimal('120.00'))
         self.assertEqual(user.play_credits, Decimal('130.00'))
+
+
+class ProfileAndSecurityTests(TestCase):
+    def setUp(self):
+        self.user = DashboardUser.objects.create_user(
+            email='securitytest@example.com',
+            username='sectest',
+            name='Security Test',
+            password='oldPassword123',
+            role='user',
+            status='active',
+        )
+
+    def test_change_password_success(self):
+        response = self.client.post(
+            '/api/user/change-password/',
+            {
+                'user_id': self.user.id,
+                'current_password': 'oldPassword123',
+                'new_password': 'newPassword456',
+                'confirm_new_password': 'newPassword456',
+            },
+            content_type='application/json',
+        )
+        self.assertEqual(response.status_code, 200)
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password('newPassword456'))
+
+    def test_change_password_wrong_current(self):
+        response = self.client.post(
+            '/api/user/change-password/',
+            {
+                'user_id': self.user.id,
+                'current_password': 'wrongPassword',
+                'new_password': 'newPassword456',
+                'confirm_new_password': 'newPassword456',
+            },
+            content_type='application/json',
+        )
+        self.assertEqual(response.status_code, 400)
+
+    def test_update_profile_avatar(self):
+        response = self.client.post(
+            '/api/user/update-profile/',
+            {
+                'user_id': self.user.id,
+                'avatar': '💎',
+                'name': 'Diamond Player',
+            },
+            content_type='application/json',
+        )
+        self.assertEqual(response.status_code, 200)
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.avatar, '💎')
+        self.assertEqual(self.user.name, 'Diamond Player')
+
+    def test_get_profile_stats(self):
+        response = self.client.get(f'/api/user/profile-stats/?user_id={self.user.id}')
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertIn('user', data)
+        self.assertIn('referral_stats', data)
+        self.assertEqual(data['user']['email'], 'securitytest@example.com')
+
